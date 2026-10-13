@@ -375,11 +375,15 @@ export default async function startNotificationScheduler(user) {
   let userId;
   
   if (user?.user?.id) {
-    // if called from login (wrapped object)
     userId = user.user.id.toString();
+  } else if (user?.user?._id) {
+    userId = user.user._id.toString();
+  } else if (user?.id) {
+    userId = user.id.toString();
   } else if (user?._id) {
-    // if called from signup (Mongoose document)
     userId = user._id.toString();
+  } else if (typeof user === 'string') {
+    userId = user;
   } else {
     console.error("Invalid user object passed to scheduler:", user);
     return; // exit if user is invalid

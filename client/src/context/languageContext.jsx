@@ -14,10 +14,24 @@ export const LanguageProvider = ({ children }) => {
   // Fetch user's preferred language on mount
   useEffect(() => {
     const fetchUserLanguage = async () => {
+      const token = localStorage.getItem('token');
+      if (!token || token === 'null' || token === 'undefined') {
+        setLanguageState('en');
+        try {
+          const langResponse = await axios.get(`${API_BASE_URL}/api/languages/supported`);
+          setSupportedLanguages(langResponse.data.languages || []);
+        } catch {
+          // Ignore
+        } finally {
+          setLoading(false);
+        }
+        return;
+      }
+
       try {
         const response = await axios.get(`${API_BASE_URL}/api/languages/user`, {
           headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
+            Authorization: `Bearer ${token}`,
           },
         });
         setLanguageState(response.data.preferredLanguage || 'en');
@@ -82,7 +96,11 @@ export const LanguageProvider = ({ children }) => {
           },
         }
       );
-      return response.data.translatedText || text;
+      const resData = response.data;
+      if (typeof resData?.translatedText === 'object' && resData.translatedText !== null) {
+        return resData.translatedText.translatedText || text;
+      }
+      return resData?.translatedText || text;
     } catch (err) {
       console.error('Translation failed:', err.message);
       return text; // Fallback to original text

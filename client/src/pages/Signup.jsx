@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoogleLogin } from '@react-oauth/google';
 import OTPInput from "../components/OTPInput";
@@ -125,7 +125,7 @@ export default function Signup() {
       <div className="bg-gray-800 p-8 rounded-2xl w-full max-w-md shadow-2xl border border-gray-700">
         {step === 1 ? (
           <form onSubmit={handleSignupSubmit}>
-            <h2 className="text-3xl font-extrabold mb-6 text-center text-blue-400">Join MedSync AI</h2>
+            <h2 className="text-3xl font-extrabold mb-6 text-center text-blue-400">Join MedRemind</h2>
             {error && <div className="bg-red-500/20 border border-red-500 text-red-500 p-3 rounded-lg mb-4 text-sm">{error}</div>}
             <div className="space-y-4">
               <div>
@@ -182,7 +182,7 @@ export default function Signup() {
                 theme="filled_blue"
                 shape="pill"
                 text="signup_with"
-                width="100%"
+                width="350"
               />
             </div>
             <p className="mt-6 text-center text-sm text-gray-400">

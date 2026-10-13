@@ -251,13 +251,15 @@ export default function MedicationEntryForm() {
                         <span className="text-xs font-medium text-cyan-400">{lang.nativeName}</span>
                         <span className="text-xs text-slate-500">({lang.code.toUpperCase()})</span>
                       </div>
-                      <p className="text-sm text-slate-300">
+                      <div className="text-sm text-slate-300">
                         {isTranslating ? (
                           <div className="h-4 w-24 bg-slate-700 rounded animate-pulse"></div>
                         ) : (
-                          translationPreviews[lang.code] || medication.pillDescription
+                          typeof translationPreviews[lang.code] === 'object'
+                            ? (translationPreviews[lang.code]?.translatedText || medication.pillDescription)
+                            : (translationPreviews[lang.code] || medication.pillDescription)
                         )}
-                      </p>
+                      </div>
                     </div>
                   ))}
                 </div>

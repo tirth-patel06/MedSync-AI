@@ -84,21 +84,12 @@ export const addMedication = async (req, res) => {
 
     await sampleMedicine.save();
 
-    let calendarSyncStatus = { synced: false };
+    let calendarSyncStatus = { synced: false, reason: "not_connected" };
     try {
       calendarSyncStatus = await addMedicineToGoogleCalendar(localuser.id, sampleMedicine);
     } catch (calendarError) {
-      console.error(`[Add Medicine] Google Calendar sync failed:`, calendarError.message);
-      try {
-        await Medication.findByIdAndDelete(sampleMedicine._id);
-      } catch (rollbackError) {
-        console.error("[Add Medicine] Failed to roll back medication:", rollbackError);
-      }
-      return res.status(500).json({
-        success: false,
-        message: `Failed to save medication due to calendar sync error: ${calendarError.message}`,
-        error: calendarError.message,
-      });
+      console.warn(`[Add Medicine] Google Calendar sync skipped/failed:`, calendarError.message);
+      calendarSyncStatus = { synced: false, error: calendarError.message };
     }
 
     startNotificationScheduler({

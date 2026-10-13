@@ -14,7 +14,10 @@ class SocketService {
       return;
     }
 
+    const token = localStorage.getItem('token') || '';
     this.socket = io(serverUrl, {
+      auth: { token },
+      query: { token },
       transports: ['websocket', 'polling'],
       autoConnect: true,
       reconnection: true,

@@ -70,10 +70,14 @@ export default function Dashboard() {
   const fetchTodayMedications = async () => {
     setLoading(true);
     try {
-      const data = await todayMedication();
+      let res = await todayMedication();
+      let data = res;
+      if (res && typeof res.json === 'function') {
+        data = await res.json();
+      }
       console.log('Fetched today\'s medications:', data);
       setMedications(Array.isArray(data) ? data : data?.data || []);
-      console.log("medications", medications)
+      console.log("medications", data?.data || data);
     } catch (error) {
       console.error('Error fetching medications:', error);
     } finally {
@@ -97,7 +101,7 @@ export default function Dashboard() {
   const handleStatusToggle = async (medId) => {
     setProcessingMeds(prev => ({ ...prev, [medId]: true }));
     try {
-      await medicineStatus(medId);
+      await medicineStatus(medId, 'taken');
       await fetchTodayMedications();
     } catch (error) {
       console.error('Error updating status:', error);
@@ -218,7 +222,7 @@ export default function Dashboard() {
               <Pill className="w-6 h-6" />
             </div>
             <span className="text-xl font-bold bg-linear-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
-              INSIGHT-X
+              MedRemind
             </span>
           </div>
 
@@ -425,7 +429,7 @@ export default function Dashboard() {
                     : (med.displayInstructions || med.pillDescription);
 
                   return (
-                    <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-2 border border-slate-800 flex flex-wrap gap-2 overflow-x-hidden">
+                    <div key={med._id || idx} className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-2 border border-slate-800 flex flex-wrap gap-2 overflow-x-hidden">
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center space-x-4">
                           <div className={`w-14 h-14 bg-gradient-to-br ${getStatusColor(med.dosageTimes[0]?.status)} rounded-xl flex items-center justify-center shadow-lg`}>

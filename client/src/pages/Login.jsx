@@ -122,7 +122,7 @@ export default function Login() {
               theme="filled_blue"
               shape="pill"
               text="continue_with"
-              width="100%"
+              width="350"
             />
           </div>
           

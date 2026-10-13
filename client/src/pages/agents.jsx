@@ -170,7 +170,7 @@ export default function MultiAgentChat() {
                     <Sparkles className="w-5 h-5" />
                   </div>
                   <div>
-                    <h1 className="text-lg font-bold">INSIGHT-X</h1>
+                    <h1 className="text-lg font-bold">MedRemind</h1>
                     <p className="text-xs text-slate-400">Multi-Agent AI</p>
                   </div>
                 </div>

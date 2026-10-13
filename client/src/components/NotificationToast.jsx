@@ -112,7 +112,7 @@ const NotificationContainer = ({ notifications, onRemoveNotification }) => {
       <div className="space-y-2 p-4">
         {recentNotifications.map((notification, index) => (
           <div 
-            key={notification.id} 
+            key={`${notification.id || 'notif'}-${notification.timestamp || index}-${index}`} 
             className="pointer-events-auto"
             style={{ 
               zIndex: 1000 - index,

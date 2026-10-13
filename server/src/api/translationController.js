@@ -22,7 +22,10 @@ export const translate = async (req, res) => {
     }
 
     const detectedLanguage = await translationService.detectLanguage(text || "");
-    const translatedText = await translationService.translateText(text, targetLang, context);
+    const translationResult = await translationService.translateText(text, targetLang, context);
+    const translatedText = typeof translationResult === 'object' && translationResult !== null
+      ? (translationResult.translatedText || text)
+      : (translationResult || text);
 
     return res.status(200).json({
       translatedText,

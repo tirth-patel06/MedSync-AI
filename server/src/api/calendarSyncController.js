@@ -188,6 +188,7 @@ function createMedicationEvent(medication, dosageTime, date, hour, minute) {
 • After: ${dosageTime.remindAfter}
 
 📱 This event was synced from InsightX Health App
+📱 This event was synced from MedRemind Health App
 `.trim();
 
   // Convert reminder time to minutes
@@ -213,14 +214,14 @@ function createMedicationEvent(medication, dosageTime, date, hour, minute) {
     },
     colorId: '11', // Red color for medical events
     source: {
-      title: 'InsightX Health App',
+      title: 'MedRemind Health App',
       url: 'http://localhost:5173/dashboard'
     },
     extendedProperties: {
       private: {
-        'insightx-medication-id': medication._id.toString(),
-        'insightx-sync': 'true',
-        'app': 'insightx-health'
+        'medremind-medication-id': medication._id.toString(),
+        'medremind-sync': 'true',
+        'app': 'medremind-health'
       }
     }
   };
@@ -259,6 +260,7 @@ function parseReminderTime(timeStr) {
 }
 
 // Clear existing InsightX medication events
+// Clear existing MedRemind medication events
 async function clearExistingMedicationEvents(calendar, userId) {
   try {
     const now = new Date();
@@ -270,11 +272,13 @@ async function clearExistingMedicationEvents(calendar, userId) {
       timeMin: now.toISOString(),
       timeMax: futureDate.toISOString(),
       q: 'InsightX Health App', // Search for our app's events
+      q: 'MedRemind Health App', // Search for our app's events
       singleEvents: true,
       orderBy: 'startTime'
     });
 
     const eventsToDelete = response.data.items.filter(event => 
+      event.extendedProperties?.private?.['medremind-sync'] === 'true' ||
       event.extendedProperties?.private?.['insightx-sync'] === 'true'
     );
 

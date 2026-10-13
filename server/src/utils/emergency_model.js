@@ -21,20 +21,20 @@ let chatModel;
 let summaryModel;
 try {
   chatModel = new ChatGroq({
-    model: "llama-3.3-70b-versatile",
+    model: "openai/gpt-oss-120b",
     temperature: 0,
     maxTokens: undefined,
     maxRetries: 2,
     apiKey: GROQ_API_KEY,
   });
 
-  summaryModel =  new ChatGroq({
-      model: "meta-llama/llama-4-scout-17b-16e-instruct",
-      temperature: 0,
-      maxTokens: undefined,
-      maxRetries: 2,
-      apiKey: GROQ_API_KEY,
-    });
+  summaryModel = new ChatGroq({
+    model: "openai/gpt-oss-20b",
+    temperature: 0,
+    maxTokens: undefined,
+    maxRetries: 2,
+    apiKey: GROQ_API_KEY,
+  });
 } catch (error) {
   console.warn('ChatGroq initialization failed, emergency model will not be available:', error.message);
 }

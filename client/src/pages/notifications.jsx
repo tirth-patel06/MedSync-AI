@@ -145,7 +145,7 @@ export default function NotificationsPage() {
               <Pill className="w-6 h-6" />
             </div>
             <span className="text-xl font-bold bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
-              INSIGHT-X
+              MedRemind
             </span>
           </div>
 

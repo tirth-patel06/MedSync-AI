@@ -164,6 +164,7 @@ export default function Settings() {
               Settings
             </h1>
             <p className="text-slate-400">Customize your MedSync experience</p>
+            <p className="text-slate-400">Customize your MedRemind experience</p>
           </div>
         </header>
 

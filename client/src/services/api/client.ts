@@ -32,10 +32,15 @@ export async function apiClient({
   }
 
   // ONLINE → normal API call
-  return fetch(url, {
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+  const fullUrl = url.startsWith("http") ? url : `${baseUrl}${url}`;
+  const token = localStorage.getItem("token");
+
+  return fetch(fullUrl, {
     method,
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify(body),
   });

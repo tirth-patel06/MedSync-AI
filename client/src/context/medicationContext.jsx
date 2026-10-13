@@ -46,6 +46,7 @@ export const MedicineProvider = ({ children }) => {
       method: "POST",
       body: {
         medication,
+        localuser,
       },
       actionType: "ADD_MEDICATION",
     });
@@ -53,8 +54,6 @@ export const MedicineProvider = ({ children }) => {
 
   /**
    * FETCH TODAY'S MEDICATION
-   * - Auth handled by apiClient
-   * - No identity in payload
    */
   const todayMedication = useCallback(async () => {
     if (!localuser) return [];
@@ -62,25 +61,25 @@ export const MedicineProvider = ({ children }) => {
     return apiClient({
       url: "/api/medicine/today",
       method: "POST",
-      body: {},
+      body: {
+        localuser,
+      },
       actionType: "FETCH_TODAY_MEDICATION",
     });
   }, [localuser]);
 
   /**
    * UPDATE MEDICATION STATUS (OFFLINE SAFE)
-   * - Stores INTENT only
-   * - No userId
-   * - No frontend timestamps
    */
   const medicineStatus = useCallback(
-    async (medId, status) => {
+    async (medId, status = "taken") => {
       if (!localuser) return;
 
       return apiClient({
         url: "/api/medicine/status",
         method: "POST",
         body: {
+          localuser,
           medId,
           status,
         },
@@ -92,20 +91,24 @@ export const MedicineProvider = ({ children }) => {
 
   /**
    * FETCH STREAK DAYS
-   * - Correct nullish handling
-   * - No identity in payload
    */
   const getStreakDays = useCallback(async () => {
     if (!localuser) return 0;
 
-    const response = await apiClient({
+    const res = await apiClient({
       url: "/api/streak",
       method: "POST",
-      body: {},
+      body: {
+        localuser,
+      },
       actionType: "FETCH_STREAK",
     });
 
-    return response?.streakDays ?? 0;
+    if (res && typeof res.json === "function") {
+      const data = await res.json();
+      return data?.streakDays ?? 0;
+    }
+    return res?.streakDays ?? 0;
   }, [localuser]);
 
   return (

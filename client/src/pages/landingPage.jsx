@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { GoogleLogin } from '@react-oauth/google';
 import { Pill, Heart, Clock, TrendingUp, Sparkles, ArrowRight, Shield, Zap } from 'lucide-react';
 
 export default function LandingPage() {
@@ -61,7 +62,27 @@ export default function LandingPage() {
     }
   };
 
-  const handleSignupSubmit = async (e) => {
+  const handleGoogleSuccess = async (credentialResponse) => {
+    try {
+      const res = await fetch("http://localhost:8080/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ credential: credentialResponse.credential })
+      });
+      const data = await res.json();
+      if (res.ok && data.token) {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        navigate("/dashboard");
+      } else {
+        alert("Google Login failed: " + (data.message || "Unknown error"));
+      }
+    } catch (err) {
+      alert("An error occurred during Google Login: " + err.message);
+    }
+  };
+
+    const handleSignupSubmit = async (e) => {
     e.preventDefault();
     try {
       const res = await fetch("http://localhost:8080/api/auth/signup", {
@@ -77,7 +98,14 @@ export default function LandingPage() {
         return;
       }
 
-      // FIX 2 (same): safely extract token
+      // Backend sends OTP first — hand off to /signup where OTP UI lives
+      if (data.requiresVerification) {
+        alert("We've sent a 6-digit OTP to " + data.email + ".\n\nCheck the Ethereal preview URL in your server terminal, then enter the code on the next page.");
+        navigate("/signup?email=" + encodeURIComponent(data.email));
+        return;
+      }
+
+      // Fallback: legacy flow where token comes back directly
       const token = extractToken(data);
       if (!token) {
         console.error("No token found in signup response. Keys received:", Object.keys(data));
@@ -85,12 +113,8 @@ export default function LandingPage() {
         return;
       }
 
-      // FIX 3 (same): store raw token only
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(data.user ?? {}));
-
-      console.log("Signup successful:", data.user);
-      alert("Account created successfully! Please complete your health profile.");
       navigate("/health");
     } catch (error) {
       alert("Signup failed: " + error.message);
@@ -98,7 +122,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white overflow-hidden relative">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white overflow-x-hidden relative scroll-smooth">
       {/* Animated gradient orbs */}
       <div 
         className="absolute w-96 h-96 bg-gradient-to-br from-orange-500/20 to-rose-500/20 rounded-full blur-3xl"
@@ -132,7 +156,7 @@ export default function LandingPage() {
             <Pill className="w-6 h-6" />
           </div>
           <span className="text-2xl font-bold bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
-            INSIGHT-X
+            MedRemind
           </span>
         </div>
         <div className="hidden md:flex items-center space-x-8">
@@ -149,7 +173,7 @@ export default function LandingPage() {
         <div className="space-y-8">
           <div className="inline-flex items-center space-x-2 bg-slate-800/50 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-700">
             <Sparkles className="w-4 h-4 text-yellow-400" />
-            <span className="text-sm text-slate-300">Webster 2025</span>
+            <span className="text-sm text-slate-300">MedRemind 2026</span>
           </div>
 
           <h1 className="text-6xl md:text-7xl font-bold leading-tight">
@@ -161,7 +185,7 @@ export default function LandingPage() {
           </h1>
 
           <p className="text-xl text-slate-400 leading-relaxed">
-            Never miss a dose again. INSIGHT-X combines intelligent medication tracking with AI-powered health assistance to keep you on track.
+            Never miss a dose again. MedRemind combines intelligent medication tracking with AI-powered health assistance to keep you on track.
           </p>
 
           {/* Stats */}
@@ -302,20 +326,15 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <button type="button" className="px-4 py-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700 rounded-xl transition-all flex items-center justify-center space-x-2">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24">
-                    <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                    <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                    <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                    <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                  </svg>
-                  <span className="text-sm">Google</span>
-                </button>
-                <button type="button" className="px-4 py-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700 rounded-xl transition-all flex items-center justify-center space-x-2">
-                  <Heart className="w-5 h-5" />
-                  <span className="text-sm">Health App</span>
-                </button>
+              <div className="flex flex-col items-center justify-center">
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={() => alert("Google Login Failed")}
+                  theme="filled_blue"
+                  shape="pill"
+                  text={isLogin ? "signin_with" : "signup_with"}
+                  width="350"
+                />
               </div>
             </form>
           </div>
@@ -334,13 +353,114 @@ export default function LandingPage() {
         </div>
       </div>
 
-      {/* Floating Elements */}
-      <div className="absolute top-1/4 left-1/4 w-20 h-20 bg-gradient-to-br from-orange-500/10 to-rose-500/10 rounded-2xl backdrop-blur-sm border border-orange-500/20 flex items-center justify-center animate-pulse">
-        <Pill className="w-10 h-10 text-orange-400" />
-      </div>
-      <div className="absolute bottom-1/4 right-1/4 w-16 h-16 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 rounded-2xl backdrop-blur-sm border border-cyan-500/20 flex items-center justify-center animate-pulse delay-150">
-        <Clock className="w-8 h-8 text-cyan-400" />
-      </div>
+      {/* Features Section */}
+      <section id="features" className="relative z-10 max-w-7xl mx-auto px-6 py-20 border-t border-slate-800/80">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="inline-flex items-center space-x-2 bg-slate-800/50 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-700 mb-4">
+            <Zap className="w-4 h-4 text-orange-400" />
+            <span className="text-sm text-slate-300">Intelligent Healthcare</span>
+          </div>
+          <h2 className="text-4xl md:text-5xl font-bold mb-4">
+            Everything you need to stay on top of your health
+          </h2>
+          <p className="text-slate-400 text-lg">
+            Smart reminders, AI-driven insights, multi-lingual translation, and medical interactions tracking designed to keep you safe and healthy.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-8">
+          <div className="bg-slate-900/60 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 hover:border-orange-500/50 transition-all">
+            <div className="w-12 h-12 bg-orange-500/10 rounded-xl flex items-center justify-center mb-4 text-orange-400">
+              <Clock className="w-6 h-6" />
+            </div>
+            <h3 className="text-xl font-semibold mb-2">Smart Reminders</h3>
+            <p className="text-slate-400 text-sm leading-relaxed">
+              Timely reminders across web push and real-time websockets ensure you never miss your pills or treatment schedule.
+            </p>
+          </div>
+
+          <div className="bg-slate-900/60 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 hover:border-cyan-500/50 transition-all">
+            <div className="w-12 h-12 bg-cyan-500/10 rounded-xl flex items-center justify-center mb-4 text-cyan-400">
+              <TrendingUp className="w-6 h-6" />
+            </div>
+            <h3 className="text-xl font-semibold mb-2">Adherence & Analytics</h3>
+            <p className="text-slate-400 text-sm leading-relaxed">
+              Track dosage streaks, visual adherence charts, and health logs to share with your healthcare providers.
+            </p>
+          </div>
+
+          <div className="bg-slate-900/60 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 hover:border-rose-500/50 transition-all">
+            <div className="w-12 h-12 bg-rose-500/10 rounded-xl flex items-center justify-center mb-4 text-rose-400">
+              <Sparkles className="w-6 h-6" />
+            </div>
+            <h3 className="text-xl font-semibold mb-2">Multi-Agent AI Insights</h3>
+            <p className="text-slate-400 text-sm leading-relaxed">
+              Get drug interaction checks, dosage advice, lab report analyses, and 24/7 personalized care navigation.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* About Section */}
+      <section id="about" className="relative z-10 max-w-7xl mx-auto px-6 py-20 border-t border-slate-800/80">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <h2 className="text-3xl md:text-4xl font-bold mb-6">
+              Empowering Patients with Intelligent Medical Coordination
+            </h2>
+            <p className="text-slate-400 leading-relaxed mb-4">
+              MedRemind is built to tackle poor medication adherence and missed prescriptions—one of the leading causes of preventable health complications worldwide.
+            </p>
+            <p className="text-slate-400 leading-relaxed mb-6">
+              Our platform connects calendar synchronization, lab report parsing, and multi-agent health intelligence into a seamless, accessible experience.
+            </p>
+            <div className="flex items-center space-x-6 text-sm text-slate-300">
+              <div className="flex items-center space-x-2">
+                <Shield className="w-5 h-5 text-emerald-400" />
+                <span>Encrypted & Private</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Heart className="w-5 h-5 text-rose-400" />
+                <span>Patient Centric</span>
+              </div>
+            </div>
+          </div>
+          <div className="bg-gradient-to-br from-slate-900 to-slate-800/80 border border-slate-800 rounded-3xl p-8 shadow-xl">
+            <h3 className="text-2xl font-bold mb-4 text-orange-400">Our Mission</h3>
+            <p className="text-slate-300 leading-relaxed mb-6">
+              To make medication adherence effortless, informed, and accessible to everyone regardless of language barriers or medical complexity.
+            </p>
+            <div className="border-t border-slate-700/60 pt-6 grid grid-cols-2 gap-4 text-center">
+              <div>
+                <div className="text-3xl font-bold text-white">99.8%</div>
+                <div className="text-xs text-slate-400 mt-1">Notification Delivery</div>
+              </div>
+              <div>
+                <div className="text-3xl font-bold text-white">&lt; 1s</div>
+                <div className="text-xs text-slate-400 mt-1">Real-time WebSocket Sync</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section id="contact" className="relative z-10 max-w-7xl mx-auto px-6 py-20 border-t border-slate-800/80">
+        <div className="max-w-2xl mx-auto text-center space-y-6">
+          <h2 className="text-3xl md:text-4xl font-bold">Get in Touch</h2>
+          <p className="text-slate-400">
+            Have questions, feedback, or need assistance? Reach out to our team.
+          </p>
+          <div className="inline-flex items-center space-x-3 bg-slate-900 border border-slate-800 px-6 py-3 rounded-full text-slate-300 hover:text-white hover:border-slate-700 transition-colors">
+            <span>support@medremind.ai</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="relative z-10 border-t border-slate-800/80 py-8 text-center text-slate-500 text-sm">
+        <p>© 2026 MedRemind. All rights reserved.</p>
+      </footer>
     </div>
   );
 }

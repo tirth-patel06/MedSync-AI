@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.join(__dirname, '../../../.env') });
+dotenv.config({ path: path.join(__dirname, '../../.env') });
 
 // Create a transporter
 // Note: For production, use a real SMTP service. Using a placeholder/ethereal for now.
@@ -21,21 +21,21 @@ const transporter = nodemailer.createTransport({
 export const sendOTPEmail = async (email, otp) => {
     try {
         const mailOptions = {
-            from: '"MedSync AI" <noreply@medsync.ai>',
+            from: '"MedRemind" <noreply@medremind.app>',
             to: email,
-            subject: 'Your MedSync AI Verification Code',
+            subject: 'Your MedRemind Verification Code',
             text: `Your OTP for verification is: ${otp}. It will expire in 10 minutes.`,
             html: `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px;">
-                    <h2 style="color: #4A90E2; text-align: center;">MedSync AI Verification</h2>
+                    <h2 style="color: #4A90E2; text-align: center;">MedRemind Verification</h2>
                     <p>Hello,</p>
-                    <p>Thank you for signing up with MedSync AI. Please use the following One-Time Password (OTP) to verify your account:</p>
+                    <p>Thank you for signing up with MedRemind. Please use the following One-Time Password (OTP) to verify your account:</p>
                     <div style="background-color: #f4f4f4; padding: 15px; text-align: center; border-radius: 5px; font-size: 24px; font-weight: bold; letter-spacing: 5px; margin: 20px 0;">
                         ${otp}
                     </div>
                     <p>This code will expire in <strong>10 minutes</strong>. If you did not request this, please ignore this email.</p>
                     <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
-                    <p style="font-size: 12px; color: #888; text-align: center;">&copy; 2026 MedSync AI. All rights reserved.</p>
+                    <p style="font-size: 12px; color: #888; text-align: center;">&copy; 2026 MedRemind. All rights reserved.</p>
                 </div>
             `
         };

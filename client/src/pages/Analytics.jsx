@@ -128,13 +128,21 @@ export default function Analytics() {
     { name: 'Pending', value: data.pending, color: '#60a5fa' }
   ];
 
-  const barData = Object.entries(data.byDay || {}).map(([date, counts]) => ({
-    date: new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-    taken: counts?.taken || 0,
-    missed: counts?.missed || 0,
-    delayed: counts?.delayed || 0,
-    pending: counts?.pending || 0
-  }));
+  const barData = Object.entries(data.byDay || {}).map(([dayKey, counts]) => {
+    // If dayKey is already a weekday name like "Mon", "Tue", keep it; otherwise format date
+    const isIsoDate = !isNaN(Date.parse(dayKey)) && dayKey.includes('-');
+    const label = isIsoDate
+      ? new Date(dayKey).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      : dayKey;
+
+    return {
+      date: label,
+      taken: counts?.taken || 0,
+      missed: counts?.missed || 0,
+      delayed: counts?.delayed || 0,
+      pending: counts?.pending || 0
+    };
+  });
 
   // Enhanced insights logic with better feedback for all adherence levels
   const insights = [];

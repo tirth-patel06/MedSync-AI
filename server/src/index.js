@@ -19,6 +19,7 @@ import languageRoutes from "./routes/languageRoutes.js";
 import preferencesRoutes from "./routes/preferencesRoutes.js";
 import oauthRoutes from "./routes/oauth.js";
 import analyticsRoutes from "./routes/analytics.js";
+import { calculateStreakDays } from "./api/streakController.js";
 import authMiddleware from "./middlewares/authMiddleware.js";
 import { fileURLToPath } from 'url';
 
@@ -90,6 +91,8 @@ app.use("/api/translate", translationRoutes);
 app.use("/api/languages", languageRoutes);
 app.use("/api/preferences", preferencesRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.post("/api/streak", calculateStreakDays);
+app.post("/api/medicine/streak", calculateStreakDays);
 
 // Test route
 app.get("/", (req, res) => {

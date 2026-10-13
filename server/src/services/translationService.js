@@ -147,6 +147,11 @@ class TranslationService {
    * @private
    */
   async callTranslationAPI(text, sourceLang, targetLang, context, retryCount = 0) {
+    // If no valid Google Translate API key is configured or provider is groq, use Groq LLM
+    if (!this.apiKey || this.apiKey === 'your_google_translate_api_key' || this.provider === 'groq') {
+      return this.translateWithGroq(text, targetLang);
+    }
+
     try {
       // Apply medical terminology substitution if context is medical
       let textToTranslate = text;
@@ -182,6 +187,12 @@ class TranslationService {
 
       return translated;
     } catch (error) {
+      // Fallback to Groq if Google Translate API key is invalid/unauthorized
+      if (error.response?.status === 403 || error.response?.status === 400) {
+        console.warn('Google Translate API key rejected (403/400). Using Groq AI translation fallback.');
+        return this.translateWithGroq(text, targetLang);
+      }
+
       if (retryCount < this.maxRetries) {
         console.warn(`Translation API retry ${retryCount + 1}/${this.maxRetries}`);
         await new Promise(resolve => setTimeout(resolve, this.retryDelay * (retryCount + 1)));
@@ -191,11 +202,61 @@ class TranslationService {
     }
   }
 
+  async translateWithGroq(text, targetLang) {
+    const groqKey = process.env.GROQ_API_KEY;
+    if (!groqKey) return text;
+
+    const langNames = {
+      es: 'Spanish',
+      hi: 'Hindi',
+      en: 'English',
+      fr: 'French',
+      de: 'German',
+    };
+    const targetName = langNames[targetLang] || targetLang;
+
+    try {
+      const response = await axios.post(
+        'https://api.groq.com/openai/v1/chat/completions',
+        {
+          model: 'openai/gpt-oss-20b',
+          messages: [
+            {
+              role: 'system',
+              content: `You are a medical translator. Translate the given text into ${targetName}. Return ONLY the direct translated text, without commentary or quotes.`,
+            },
+            {
+              role: 'user',
+              content: text,
+            },
+          ],
+          temperature: 0,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${groqKey}`,
+            'Content-Type': 'application/json',
+          },
+          timeout: 10000,
+        }
+      );
+
+      return response.data?.choices?.[0]?.message?.content?.trim() || text;
+    } catch (err) {
+      console.error('Groq translation fallback failed:', err.message);
+      return text;
+    }
+  }
+
   /**
    * Call Google Translate API for language detection
    * @private
    */
   async callDetectLanguageAPI(text, retryCount = 0) {
+    if (!this.apiKey || this.apiKey === 'your_google_translate_api_key' || this.provider === 'groq') {
+      return DEFAULT_LANGUAGE;
+    }
+
     try {
       const response = await axios.post(
         `https://translation.googleapis.com/language/translate/v2/detect`,
@@ -212,6 +273,9 @@ class TranslationService {
 
       return response.data?.data?.detections?.[0]?.[0]?.language || DEFAULT_LANGUAGE;
     } catch (error) {
+      if (error.response?.status === 403 || error.response?.status === 400) {
+        return DEFAULT_LANGUAGE;
+      }
       if (retryCount < this.maxRetries) {
         console.warn(`Detection API retry ${retryCount + 1}/${this.maxRetries}`);
         await new Promise(resolve => setTimeout(resolve, this.retryDelay * (retryCount + 1)));

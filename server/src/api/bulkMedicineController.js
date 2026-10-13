@@ -22,17 +22,19 @@ export const bulkAddMedicine = async (req, res) => {
       });
     }
 
-    const medicines = parseBulkText(text);
+    const parsedResult = parseBulkText(text);
+    const medicines = Array.isArray(parsedResult) ? parsedResult : (parsedResult?.success || []);
 
     if (!medicines || medicines.length === 0) {
       return res.status(400).json({ 
         success: false, 
-        message: "No valid medication data could be parsed from the text." 
+        message: "No valid medication data could be parsed from the text.",
+        failed: parsedResult?.failed || []
       });
     }
 
     const success = [];
-    const failed = [];
+    const failed = [...(parsedResult?.failed || [])];
 
     for (const med of medicines) {
       try {
